@@ -64,3 +64,13 @@ def canonical(data):
 
 def sign(body, key):
     return hmac.new(key.encode(), canonical(body), hashlib.sha256).hexdigest()
+
+
+def save_baseline(path, root, files, key):
+    body = {
+        "version": FORMAT_VERSION,
+        "root": str(Path(root).resolve()),
+        "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "files": files,
+    }
+    Path(path).write_text(json.dumps({"body": body, "hmac": sign(body, key)}, indent=1), encoding="utf-8")
