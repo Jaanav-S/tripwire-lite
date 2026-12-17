@@ -56,3 +56,11 @@ def snapshot(root, ignore=()):
             except (PermissionError, FileNotFoundError) as err:
                 files[rel] = {"error": type(err).__name__}
     return files
+
+
+def canonical(data):
+    return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+
+
+def sign(body, key):
+    return hmac.new(key.encode(), canonical(body), hashlib.sha256).hexdigest()
