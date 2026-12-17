@@ -27,3 +27,32 @@ def hash_file(path):
         while chunk := fh.read(CHUNK):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def ignored(rel, patterns):
+    return any(fnmatch.fnmatch(rel, p) or fnmatch.fnmatch(Path(rel).name, p) for p in patterns)
+
+
+def snapshot(root, ignore=()):
+    """Record hash, size and permissions for every regular file under root."""
+    root = Path(root)
+    files = {}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames.sort()
+        for name in sorted(filenames):
+            path = Path(dirpath) / name
+            rel = path.relative_to(root).as_posix()
+            if ignored(rel, ignore):
+                continue
+            try:
+                info = path.lstat()
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+                files[rel] = {
+                    "sha256": hash_file(path),
+                    "size": info.st_size,
+                    "mode": stat.filemode(info.st_mode),
+                }
+            except (PermissionError, FileNotFoundError) as err:
+                files[rel] = {"error": type(err).__name__}
+    return files
