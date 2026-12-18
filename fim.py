@@ -143,3 +143,34 @@ def build_parser():
     parser.add_argument("-b", "--baseline", required=True, help="baseline file")
     parser.add_argument("--ignore", action="append", default=[], help="shell pattern to skip (repeatable)")
     return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    key = get_key()
+    current = snapshot(args.root, args.ignore)
+
+    if args.command == "init":
+        if Path(args.baseline).exists():
+            sys.exit(f"{args.baseline} exists; use 'update' to replace it.")
+        save_baseline(args.baseline, args.root, current, key)
+        print(f"Baseline of {len(current)} files written to {args.baseline}")
+        return 0
+
+    try:
+        baseline = load_baseline(args.baseline, key)
+    except BaselineError as err:
+        print(f"ALERT: {err}")
+        return 2
+
+    changes = compare(baseline["files"], current)
+    print(format_report(changes))
+    if args.command == "update":
+        save_baseline(args.baseline, args.root, current, key)
+        print("Baseline updated.")
+        return 0
+    return 1 if changes.any else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
