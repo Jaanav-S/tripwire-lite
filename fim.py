@@ -74,3 +74,17 @@ def save_baseline(path, root, files, key):
         "files": files,
     }
     Path(path).write_text(json.dumps({"body": body, "hmac": sign(body, key)}, indent=1), encoding="utf-8")
+
+
+def load_baseline(path, key):
+    """Load a baseline and verify its signature before trusting anything in it."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        body, signature = data["body"], data["hmac"]
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        raise BaselineError(f"cannot read baseline: {err}") from err
+    if not hmac.compare_digest(sign(body, key), signature):
+        raise BaselineError("baseline signature does not match; it was modified or the key is wrong")
+    if body.get("version") != FORMAT_VERSION:
+        raise BaselineError(f"unsupported baseline version {body.get('version')}")
+    return body
