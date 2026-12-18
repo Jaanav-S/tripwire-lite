@@ -20,3 +20,8 @@ def test_hash_file_matches_hashlib(tmp_path):
     path = tmp_path / "f.bin"
     path.write_bytes(b"x" * 200_000)
     assert fim.hash_file(path) == hashlib.sha256(b"x" * 200_000).hexdigest()
+
+
+def test_snapshot_respects_ignore(tmp_path):
+    files = fim.snapshot(make_tree(tmp_path), ignore=["*.log"])
+    assert set(files) == {"conf/app.ini", "index.html"}
