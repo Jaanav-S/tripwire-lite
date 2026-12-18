@@ -115,3 +115,15 @@ def compare(old, new):
         elif before.get("mode") != after.get("mode"):
             changes.permissions.append(f"{rel} ({before.get('mode')} -> {after.get('mode')})")
     return changes
+
+
+def format_report(changes):
+    if not changes.any:
+        return "No changes."
+    lines = []
+    for label, items in (("ADDED", changes.added), ("REMOVED", changes.removed),
+                         ("MODIFIED", changes.modified), ("PERMISSIONS", changes.permissions)):
+        lines += [f"{label:<12} {item}" for item in items]
+    total = len(changes.added) + len(changes.removed) + len(changes.modified) + len(changes.permissions)
+    lines.append(f"{total} change(s)")
+    return "\n".join(lines)
