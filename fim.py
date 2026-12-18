@@ -127,3 +127,10 @@ def format_report(changes):
     total = len(changes.added) + len(changes.removed) + len(changes.modified) + len(changes.permissions)
     lines.append(f"{total} change(s)")
     return "\n".join(lines)
+
+
+def get_key():
+    key = os.environ.get("FIM_KEY")
+    if not key or len(key) < 16:
+        sys.exit("Set FIM_KEY to a secret of at least 16 characters.")
+    return key
