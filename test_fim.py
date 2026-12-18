@@ -30,3 +30,15 @@ def test_snapshot_respects_ignore(tmp_path):
 def test_no_changes(tmp_path):
     root = make_tree(tmp_path)
     assert not fim.compare(fim.snapshot(root), fim.snapshot(root)).any
+
+
+def test_detects_added_removed_modified(tmp_path):
+    root = make_tree(tmp_path)
+    before = fim.snapshot(root)
+    (root / "index.html").write_text("<h1>defaced</h1>\n")
+    (root / "conf" / "app.ini").unlink()
+    (root / "shell.php").write_text("<?php ?>\n")
+    changes = fim.compare(before, fim.snapshot(root))
+    assert changes.added == ["shell.php"]
+    assert changes.removed == ["conf/app.ini"]
+    assert changes.modified == ["index.html"]
