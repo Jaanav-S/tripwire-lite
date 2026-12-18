@@ -134,3 +134,12 @@ def get_key():
     if not key or len(key) < 16:
         sys.exit("Set FIM_KEY to a secret of at least 16 characters.")
     return key
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description="File integrity monitor")
+    parser.add_argument("command", choices=["init", "check", "update"])
+    parser.add_argument("root", help="directory to monitor")
+    parser.add_argument("-b", "--baseline", required=True, help="baseline file")
+    parser.add_argument("--ignore", action="append", default=[], help="shell pattern to skip (repeatable)")
+    return parser
