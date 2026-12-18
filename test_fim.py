@@ -25,3 +25,8 @@ def test_hash_file_matches_hashlib(tmp_path):
 def test_snapshot_respects_ignore(tmp_path):
     files = fim.snapshot(make_tree(tmp_path), ignore=["*.log"])
     assert set(files) == {"conf/app.ini", "index.html"}
+
+
+def test_no_changes(tmp_path):
+    root = make_tree(tmp_path)
+    assert not fim.compare(fim.snapshot(root), fim.snapshot(root)).any
