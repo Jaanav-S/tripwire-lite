@@ -88,3 +88,15 @@ def load_baseline(path, key):
     if body.get("version") != FORMAT_VERSION:
         raise BaselineError(f"unsupported baseline version {body.get('version')}")
     return body
+
+
+@dataclass
+class Changes:
+    added: list = field(default_factory=list)
+    removed: list = field(default_factory=list)
+    modified: list = field(default_factory=list)
+    permissions: list = field(default_factory=list)
+
+    @property
+    def any(self):
+        return bool(self.added or self.removed or self.modified or self.permissions)
