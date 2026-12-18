@@ -100,3 +100,18 @@ class Changes:
     @property
     def any(self):
         return bool(self.added or self.removed or self.modified or self.permissions)
+
+
+def compare(old, new):
+    changes = Changes()
+    for rel in sorted(new.keys() - old.keys()):
+        changes.added.append(rel)
+    for rel in sorted(old.keys() - new.keys()):
+        changes.removed.append(rel)
+    for rel in sorted(old.keys() & new.keys()):
+        before, after = old[rel], new[rel]
+        if before.get("sha256") != after.get("sha256") or before.get("size") != after.get("size"):
+            changes.modified.append(rel)
+        elif before.get("mode") != after.get("mode"):
+            changes.permissions.append(f"{rel} ({before.get('mode')} -> {after.get('mode')})")
+    return changes
